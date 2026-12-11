@@ -36,45 +36,6 @@
             padding-bottom: 110px;
         }
 
-        /* پەردەی وێنەی سەرەتا */
-        .intro-overlay {
-            position: fixed;
-            inset: 0;
-            z-index: 9999;
-            background: #0b0d11;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-direction: column;
-            gap: 18px;
-            transition: opacity 0.5s ease, visibility 0.5s ease;
-        }
-
-        .intro-overlay.hide {
-            opacity: 0;
-            visibility: hidden;
-            pointer-events: none;
-        }
-
-        .intro-overlay img {
-            max-width: 90%;
-            max-height: 80vh;
-            border-radius: 22px;
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8);
-            object-fit: contain;
-        }
-
-        .intro-skip {
-            color: var(--text-muted);
-            font-size: 0.8rem;
-            font-weight: 600;
-            background: var(--bg-card);
-            border: 1px solid var(--border-subtle);
-            padding: 10px 22px;
-            border-radius: 14px;
-            cursor: pointer;
-        }
-
         /* سەرپەڕە */
         header {
             background: rgba(15, 18, 25, 0.85);
@@ -570,12 +531,6 @@
 </head>
 <body>
 
-<!-- پەردەی وێنەی سەرەتا -->
-<div class="intro-overlay" id="intro-overlay">
-    <img src="https://raw.githubusercontent.com/farzadkhdr/cafe-menu-/main/IMG_1896.jpeg" alt="قاوەخانە">
-    <button class="intro-skip" onclick="hideIntro()">بەردەوامبوون <i class="fa-solid fa-arrow-left"></i></button>
-</div>
-
 <header>
     <div class="brand">
         <div class="brand-logo">
@@ -671,14 +626,6 @@
     let allProducts = [];
     let currentCategory = 'coffee';
     let cart = [];
-
-    /* === پەردەی وێنەی سەرەتا === */
-    function hideIntro() {
-        document.getElementById('intro-overlay').classList.add('hide');
-    }
-
-    // دوای 4 چرکە خۆکارانە دەکوژێتەوە
-    setTimeout(hideIntro, 4000);
 
     async function fetchMenu() {
         try {
