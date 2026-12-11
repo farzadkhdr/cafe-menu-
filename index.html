@@ -36,6 +36,45 @@
             padding-bottom: 110px;
         }
 
+        /* پەردەی وێنەی سەرەتا */
+        .intro-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: #0b0d11;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 18px;
+            transition: opacity 0.5s ease, visibility 0.5s ease;
+        }
+
+        .intro-overlay.hide {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .intro-overlay img {
+            max-width: 90%;
+            max-height: 80vh;
+            border-radius: 22px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8);
+            object-fit: contain;
+        }
+
+        .intro-skip {
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            font-weight: 600;
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            padding: 10px 22px;
+            border-radius: 14px;
+            cursor: pointer;
+        }
+
         /* سەرپەڕە */
         header {
             background: rgba(15, 18, 25, 0.85);
@@ -465,7 +504,17 @@
             font-weight: 800;
         }
 
-        input[type="number"] {
+        /* خانەی نووسین (ژمارەی مێز و تێبینی) */
+        .field-label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            margin: 0 4px 6px;
+        }
+
+        input[type="text"],
+        textarea {
             width: 100%;
             padding: 14px 16px;
             border-radius: 16px;
@@ -477,9 +526,19 @@
             margin-bottom: 14px;
             text-align: center;
             outline: none;
+            font-family: 'Vazirmatn', sans-serif;
         }
 
-        input[type="number"]:focus {
+        textarea {
+            min-height: 80px;
+            resize: vertical;
+            text-align: right;
+            font-weight: 500;
+            line-height: 1.6;
+        }
+
+        input[type="text"]:focus,
+        textarea:focus {
             border-color: var(--accent);
         }
 
@@ -510,6 +569,12 @@
     </style>
 </head>
 <body>
+
+<!-- پەردەی وێنەی سەرەتا -->
+<div class="intro-overlay" id="intro-overlay">
+    <img src="https://raw.githubusercontent.com/farzadkhdr/cafe-menu-/main/IMG_1896.jpeg" alt="قاوەخانە">
+    <button class="intro-skip" onclick="hideIntro()">بەردەوامبوون <i class="fa-solid fa-arrow-left"></i></button>
+</div>
 
 <header>
     <div class="brand">
@@ -582,7 +647,13 @@
             <span>کۆی گشتی</span>
             <span id="total-price" style="color:var(--accent);">0 دینار</span>
         </div>
-        <input type="number" id="table-number" placeholder="ژمارەی مێزەکەت بنووسە (بۆ نموونە: 5)" min="1" required>
+
+        <label class="field-label" for="table-number">ژمارە یان ناوی مێز</label>
+        <input type="text" id="table-number" placeholder="بۆ نموونە: 5 یان مێزی پەنجەرە" autocomplete="off">
+
+        <label class="field-label" for="order-note">تێبینی (ئارەزوومەندانە)</label>
+        <textarea id="order-note" placeholder="بۆ نموونە: شەکر کەم، شیر بە جیاواز، ..."></textarea>
+
         <button class="submit-order" id="send-btn" onclick="sendOrder()">ناردنی داواکاری بۆ بەڕێوەبەر</button>
     </div>
 </div>
@@ -600,6 +671,14 @@
     let allProducts = [];
     let currentCategory = 'coffee';
     let cart = [];
+
+    /* === پەردەی وێنەی سەرەتا === */
+    function hideIntro() {
+        document.getElementById('intro-overlay').classList.add('hide');
+    }
+
+    // دوای 4 چرکە خۆکارانە دەکوژێتەوە
+    setTimeout(hideIntro, 4000);
 
     async function fetchMenu() {
         try {
@@ -719,8 +798,10 @@
 
     async function sendOrder() {
         const tableNum = document.getElementById('table-number').value.trim();
+        const note = document.getElementById('order-note').value.trim();
+
         if (cart.length === 0) return alert("تکایە سەرەتا خواردنەوەیەک هەڵبژێرە!");
-        if (!tableNum) return alert("تکایە ژمارەی مێزەکەت بنووسە!");
+        if (!tableNum) return alert("تکایە ژمارە یان ناوی مێزەکەت بنووسە!");
 
         const btn = document.getElementById('send-btn');
         btn.disabled = true;
@@ -728,6 +809,7 @@
 
         const orderData = {
             table: tableNum,
+            note: note || "",
             items: cart.map(i => ({ name: i.name, qty: i.qty, price: Number(i.price || 0) })),
             total: cart.reduce((sum, i) => sum + (Number(i.price || 0) * i.qty), 0),
             time: new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })
@@ -743,6 +825,7 @@
             alert("✅ داواکارییەکەت بە سەرکەوتوویی نێردرا!");
             cart = [];
             document.getElementById('table-number').value = '';
+            document.getElementById('order-note').value = '';
             toggleCart();
         } catch (err) {
             alert(`❌ هەڵەیەک ڕوویدا لە ناردندا! (${err.message})`);
