@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>مینیوی قاوەخانە</title>
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-dark: #0f1115;
+            --card-bg: #181b22;
+            --accent: #d4a373;
+            --text-main: #ffffff;
+            --text-muted: #9ca3af;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Vazirmatn', sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { background-color: var(--bg-dark); color: var(--text-main); padding-bottom: 90px; }
+
+        header {
+            background: rgba(24, 27, 34, 0.9);
+            backdrop-filter: blur(12px);
+            padding: 18px 20px;
+            position: sticky; top: 0; z-index: 100;
+            display: flex; justify-content: space-between; align-items: center;
+            border-bottom: 1px solid #262a34;
+        }
+        header h1 { font-size: 1.25rem; color: var(--accent); font-weight: 800; }
+        .cart-btn {
+            background: var(--accent); color: #000; border: none;
+            padding: 8px 15px; border-radius: 12px; font-weight: 800;
+            display: flex; align-items: center; gap: 8px; cursor: pointer;
+        }
+
+        .categories {
+            display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
+            padding: 20px 15px;
+        }
+        .cat-item {
+            background: var(--card-bg); border: 1px solid #262a34;
+            border-radius: 18px; padding: 15px 5px;
+            display: flex; flex-direction: column; align-items: center; gap: 8px;
+            cursor: pointer; transition: 0.25s;
+        }
+        .cat-item i { font-size: 1.5rem; color: var(--text-muted); transition: 0.25s; }
+        .cat-item span { font-size: 0.75rem; font-weight: 600; color: var(--text-muted); text-align: center; }
+        .cat-item.active {
+            background: linear-gradient(145deg, #232730, #181b22);
+            border-color: var(--accent); transform: translateY(-3px);
+        }
+        .cat-item.active i, .cat-item.active span { color: var(--accent); }
+
+        .menu-grid {
+            display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px;
+            padding: 0 15px;
+        }
+        .item-card {
+            background: var(--card-bg); border-radius: 20px; overflow: hidden;
+            border: 1px solid #262a34; display: flex; flex-direction: column;
+        }
+        .item-card img {
+            width: 100%; height: 135px; object-fit: cover; background: #222;
+        }
+        .item-info { padding: 12px; flex-grow: 1; display: flex; flex-direction: column; justify-content: space-between; }
+        .item-title { font-size: 0.95rem; font-weight: 600; margin-bottom: 6px; }
+        .item-bottom { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
+        .item-price { color: var(--accent); font-weight: 800; font-size: 0.9rem; }
+        .add-btn {
+            background: #262a34; color: var(--accent); border: none;
+            width: 32px; height: 32px; border-radius: 10px; font-size: 1.1rem;
+            cursor: pointer; transition: 0.2s;
+        }
+        .add-btn:active { background: var(--accent); color: #000; transform: scale(0.9); }
+
+        .modal {
+            display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8);
+            z-index: 200; align-items: flex-end;
+        }
+        .modal.open { display: flex; }
+        .modal-content {
+            background: var(--card-bg); width: 100%; max-height: 85vh;
+            border-radius: 25px 25px 0 0; padding: 25px 20px;
+            overflow-y: auto; border-top: 1px solid #333;
+        }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .close-btn { background: none; border: none; color: #fff; font-size: 1.5rem; cursor: pointer; }
+        .cart-list { margin-bottom: 20px; }
+        .cart-row {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 12px 0; border-bottom: 1px solid #262a34;
+        }
+        .qty-controls button {
+            background: #262a34; color: #fff; border: none; width: 28px; height: 28px;
+            border-radius: 8px; margin: 0 5px; cursor: pointer;
+        }
+        input[type="number"] {
+            width: 100%; padding: 14px; border-radius: 14px; border: 1px solid #333;
+            background: var(--bg-dark); color: #fff; font-size: 1rem; margin-bottom: 15px;
+            text-align: center;
+        }
+        .submit-order {
+            width: 100%; padding: 15px; background: var(--accent); color: #000;
+            border: none; border-radius: 14px; font-size: 1.05rem; font-weight: 800; cursor: pointer;
+        }
+        .empty-msg { text-align: center; color: var(--text-muted); grid-column: span 2; padding: 40px 0; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1><i class="fa-solid fa-mug-hot"></i> قاوەخانەی ئێمە</h1>
+    <button class="cart-btn" onclick="toggleCart()">
+        <i class="fa-solid fa-bag-shopping"></i>
+        <span id="cart-count">0</span>
+    </button>
+</header>
+
+<div class="categories">
+    <div class="cat-item active" onclick="filterCategory('coffee', this)">
+        <i class="fa-solid fa-mug-saucer"></i>
+        <span>قاوە و کاپۆچینۆ</span>
+    </div>
+    <div class="cat-item" onclick="filterCategory('cold', this)">
+        <i class="fa-solid fa-glass-water"></i>
+        <span>خواردنەوەی سارد</span>
+    </div>
+    <div class="cat-item" onclick="filterCategory('sweets', this)">
+        <i class="fa-solid fa-cake-candles"></i>
+        <span>شیرینەمەنی</span>
+    </div>
+    <div class="cat-item" onclick="filterCategory('food', this)">
+        <i class="fa-solid fa-burger"></i>
+        <span>خواردن</span>
+    </div>
+</div>
+
+<div class="menu-grid" id="menu-container">
+    <div class="empty-msg">چاوەڕوانبە، مینیو باردەکرێت...</div>
+</div>
+
+<div class="modal" id="cart-modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>داواکارییەکانت</h2>
+            <button class="close-btn" onclick="toggleCart()">&times;</button>
+        </div>
+        <div class="cart-list" id="cart-items"></div>
+        <div style="display:flex; justify-content:space-between; margin-bottom:15px; font-weight:800;">
+            <span>کۆی گشتی:</span>
+            <span id="total-price" style="color:var(--accent);">0 دینار</span>
+        </div>
+        <input type="number" id="table-number" placeholder="ژمارەی مێزەکەت بنووسە (بۆ نموونە: 5)" min="1" required>
+        <button class="submit-order" id="send-btn" onclick="sendOrder()">ناردنی داواکاری بۆ بەڕێوەبەر</button>
+    </div>
+</div>
+
+<script>
+    const API_URL = "https://faro-87144-default-rtdb.firebaseio.com";
+
+    let allProducts = [];
+    let currentCategory = 'coffee';
+    let cart = [];
+
+    async function fetchMenu() {
+        try {
+            const res = await fetch(`${API_URL}/products.json`);
+            if (!res.ok) throw new Error("Network error");
+            const data = await res.json();
+            allProducts = data ? Object.keys(data).map(key => ({ id: key, ...data[key] })) : [];
+            renderMenu();
+        } catch (err) {
+            document.getElementById('menu-container').innerHTML = '<div class="empty-msg">کێشە لە پەیوەندی بە داتابەیس هەیە!</div>';
+        }
+    }
+
+    function filterCategory(cat, el) {
+        currentCategory = cat;
+        document.querySelectorAll('.cat-item').forEach(item => item.classList.remove('active'));
+        el.classList.add('active');
+        renderMenu();
+    }
+
+    function renderMenu() {
+        const container = document.getElementById('menu-container');
+        const filtered = allProducts.filter(p => p.category === currentCategory);
+
+        if (filtered.length === 0) {
+            container.innerHTML = '<div class="empty-msg">هیچ کاڵایەک لەم بەشەدا نییە</div>';
+            return;
+        }
+
+        container.innerHTML = filtered.map(item => `
+            <div class="item-card">
+                <img src="${item.image}" alt="${item.name}">
+                <div class="item-info">
+                    <div class="item-title">${item.name}</div>
+                    <div class="item-bottom">
+                        <span class="item-price">${Number(item.price).toLocaleString()} د.ع</span>
+                        <button class="add-btn" onclick="addToCart('${item.id}')">+</button>
+                    </div>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function addToCart(id) {
+        const product = allProducts.find(p => p.id === id);
+        if (!product) return;
+        const existing = cart.find(c => c.id === id);
+        if (existing) {
+            existing.qty++;
+        } else {
+            cart.push({ ...product, qty: 1 });
+        }
+        updateCartUI();
+    }
+
+    function changeQty(id, delta) {
+        const item = cart.find(c => c.id === id);
+        if (!item) return;
+        item.qty += delta;
+        if (item.qty <= 0) cart = cart.filter(c => c.id !== id);
+        updateCartUI();
+    }
+
+    function updateCartUI() {
+        const count = cart.reduce((sum, item) => sum + item.qty, 0);
+        document.getElementById('cart-count').innerText = count;
+
+        const total = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+        document.getElementById('total-price').innerText = total.toLocaleString() + " دینار";
+
+        const list = document.getElementById('cart-items');
+        if (cart.length === 0) {
+            list.innerHTML = '<p style="text-align:center; color:#888;">سەبەتەکەت بەتاڵە</p>';
+            return;
+        }
+
+        list.innerHTML = cart.map(item => `
+            <div class="cart-row">
+                <div>
+                    <div style="font-weight:600;">${item.name}</div>
+                    <div style="font-size:0.8rem; color:var(--accent);">${(item.price * item.qty).toLocaleString()} د.ع</div>
+                </div>
+                <div class="qty-controls">
+                    <button onclick="changeQty('${item.id}', -1)">-</button>
+                    <span>${item.qty}</span>
+                    <button onclick="changeQty('${item.id}', 1)">+</button>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function toggleCart() {
+        document.getElementById('cart-modal').classList.toggle('open');
+        updateCartUI();
+    }
+
+    async function sendOrder() {
+        const tableNum = document.getElementById('table-number').value.trim();
+        if (cart.length === 0) return alert("تکایە سەرەتا خواردنەوەیەک هەڵبژێرە!");
+        if (!tableNum) return alert("تکایە ژمارەی مێزەکەت بنووسە!");
+
+        const btn = document.getElementById('send-btn');
+        btn.disabled = true;
+        btn.innerText = "دەنێردرێت...";
+
+        const orderData = {
+            table: tableNum,
+            items: cart.map(i => ({ name: i.name, qty: i.qty, price: i.price })),
+            total: cart.reduce((sum, i) => sum + (i.price * i.qty), 0),
+            time: new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })
+        };
+
+        try {
+            const res = await fetch(`${API_URL}/orders.json`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(orderData)
+            });
+            if (!res.ok) throw new Error("Failed");
+            alert("✅ داواکارییەکەت بە سەرکەوتوویی نێردرا!");
+            cart = [];
+            document.getElementById('table-number').value = '';
+            toggleCart();
+        } catch (err) {
+            alert("❌ هەڵەیەک ڕوویدا لە ناردندا! دڵنیابە لە Rulesـی Firebase.");
+        } finally {
+            btn.disabled = false;
+            btn.innerText = "ناردنی داواکاری بۆ بەڕێوەبەر";
+        }
+    }
+
+    fetchMenu();
+    setInterval(fetchMenu, 10000);
+</script>
+</body>
+</html>
