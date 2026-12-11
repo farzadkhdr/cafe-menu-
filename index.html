@@ -36,6 +36,54 @@
             padding-bottom: 110px;
         }
 
+        /* پەردەی وێنەی سەرەتا */
+        .intro-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: #0b0d11;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 20px;
+            transition: opacity 0.45s ease, visibility 0.45s ease;
+        }
+
+        .intro-overlay.hide {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .intro-overlay img {
+            max-width: 88%;
+            max-height: 70vh;
+            border-radius: 24px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85);
+            object-fit: contain;
+        }
+
+        .intro-skip {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            color: #0b0d11;
+            font-size: 0.95rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--accent), #c48848);
+            border: none;
+            padding: 14px 34px;
+            border-radius: 16px;
+            cursor: pointer;
+            box-shadow: 0 8px 22px var(--accent-glow);
+            transition: transform 0.15s ease;
+        }
+
+        .intro-skip:active {
+            transform: scale(0.95);
+        }
+
         /* سەرپەڕە */
         header {
             background: rgba(15, 18, 25, 0.85);
@@ -152,21 +200,15 @@
             text-align: center;
         }
 
-        .cat-icon-wrap {
+        /* وێنەی بچووکی خڕ لە هەر بەشێک */
+        .cat-thumb {
             width: 42px;
             height: 42px;
-            border-radius: 14px;
-            background: rgba(255, 255, 255, 0.04);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: all 0.22s ease;
-        }
-
-        .cat-item i {
-            font-size: 1.2rem;
-            color: var(--text-muted);
-            transition: color 0.22s ease;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--border-subtle);
+            background: #10131a;
+            transition: border-color 0.22s ease, transform 0.22s ease;
         }
 
         .cat-item span {
@@ -183,13 +225,9 @@
             box-shadow: 0 10px 22px -8px rgba(0, 0, 0, 0.7);
         }
 
-        .cat-item.active .cat-icon-wrap {
-            background: var(--accent);
-            box-shadow: 0 6px 14px var(--accent-glow);
-        }
-
-        .cat-item.active i {
-            color: #0b0d11;
+        .cat-item.active .cat-thumb {
+            border-color: var(--accent);
+            transform: scale(1.06);
         }
 
         .cat-item.active span {
@@ -531,6 +569,14 @@
 </head>
 <body>
 
+<!-- پەردەی وێنەی سەرەتا -->
+<div class="intro-overlay" id="intro-overlay">
+    <img src="https://raw.githubusercontent.com/farzadkhdr/cafe-menu-/main/IMG_1896.jpeg" alt="قاوەخانە">
+    <button class="intro-skip" onclick="hideIntro()">
+        بەردەوامبوون <i class="fa-solid fa-arrow-left"></i>
+    </button>
+</div>
+
 <header>
     <div class="brand">
         <div class="brand-logo">
@@ -554,19 +600,19 @@
 
 <div class="categories">
     <div class="cat-item active" onclick="filterCategory('coffee', this)">
-        <div class="cat-icon-wrap"><i class="fa-solid fa-mug-saucer"></i></div>
+        <img class="cat-thumb" src="https://raw.githubusercontent.com/farzadkhdr/cafe-menu-/main/IMG_1896.jpeg" alt="قاوە">
         <span>قاوە و کاپۆچینۆ</span>
     </div>
     <div class="cat-item" onclick="filterCategory('cold', this)">
-        <div class="cat-icon-wrap"><i class="fa-solid fa-glass-water"></i></div>
+        <img class="cat-thumb" src="https://raw.githubusercontent.com/farzadkhdr/cafe-menu-/main/IMG_1896.jpeg" alt="سارد">
         <span>خواردنەوەی سارد</span>
     </div>
     <div class="cat-item" onclick="filterCategory('sweets', this)">
-        <div class="cat-icon-wrap"><i class="fa-solid fa-cake-candles"></i></div>
+        <img class="cat-thumb" src="https://raw.githubusercontent.com/farzadkhdr/cafe-menu-/main/IMG_1896.jpeg" alt="شیرینەمەنی">
         <span>شیرینەمەنی</span>
     </div>
     <div class="cat-item" onclick="filterCategory('food', this)">
-        <div class="cat-icon-wrap"><i class="fa-solid fa-burger"></i></div>
+        <img class="cat-thumb" src="https://raw.githubusercontent.com/farzadkhdr/cafe-menu-/main/IMG_1896.jpeg" alt="خواردن">
         <span>خواردن</span>
     </div>
 </div>
@@ -626,6 +672,11 @@
     let allProducts = [];
     let currentCategory = 'coffee';
     let cart = [];
+
+    /* === پەردەی وێنەی سەرەتا === */
+    function hideIntro() {
+        document.getElementById('intro-overlay').classList.add('hide');
+    }
 
     async function fetchMenu() {
         try {
